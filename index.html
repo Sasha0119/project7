@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maktab Tadbirlar Kalendari</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h1>Maktab Tadbirlar Kalendari</h1>
+                </div>
+                <div class="date-display">
+                    <span id="currentMonthYear">Yanvar, 2026</span>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+            
+            <nav class="navbar">
+                <ul>
+                    <li><a href="#" class="active" onclick="showView('calendar')"><i class="fas fa-calendar"></i> Kalendar</a></li>
+                    <li><a href="#" onclick="showView('events')"><i class="fas fa-list"></i> Barcha Tadbirlar</a></li>
+                    <li><a href="#" onclick="showView('addEvent')"><i class="fas fa-plus-circle"></i> Tadbir Qo'shish</a></li>
+                    <li><a href="#" onclick="showView('categories')"><i class="fas fa-tags"></i> Kategoriyalar</a></li>
+                    <li><a href="#" onclick="showView('stats')"><i class="fas fa-chart-pie"></i> Statistika</a></li>
+                </ul>
+                
+                <div class="view-controls">
+                    <button class="btn-view active" onclick="changeCalendarView('month')"><i class="fas fa-calendar-alt"></i> Oy</button>
+                    <button class="btn-view" onclick="changeCalendarView('week')"><i class="fas fa-calendar-week"></i> Hafta</button>
+                    <button class="btn-view" onclick="changeCalendarView('day')"><i class="fas fa-calendar-day"></i> Kun</button>
+                    <button class="btn-today" onclick="goToToday()"><i class="fas fa-home"></i> Bugun</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Calendar View -->
+        <div id="calendarView" class="view active">
+            <div class="calendar-header">
+                <div class="calendar-navigation">
+                    <button class="btn-nav" onclick="changeMonth(-1)">
+                        <i class="fas fa-chevron-left"></i> Oldingi Oy
+                    </button>
+                    <button class="btn-today-mobile" onclick="goToToday()">Bugun</button>
+                    <button class="btn-nav" onclick="changeMonth(1)">
+                        Keyingi Oy <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                
+                <div class="filter-controls">
+                    <select id="categoryFilter" onchange="filterEvents()">
+                        <option value="all">Barcha Kategoriyalar</option>
+                        <option value="academic">O'quv</option>
+                        <option value="sports">Sport</option>
+                        <option value="cultural">Madaniy</option>
+                        <option value="meetings">Majlislar</option>
+                        <option value="holidays">Bayramlar</option>
+                        <option value="exams">Imtihonlar</option>
+                    </select>
+                    
+                    <select id="gradeFilter" onchange="filterEvents()">
+                        <option value="all">Barcha Sinflar</option>
+                        <option value="1-4">1-4 Sinflar</option>
+                        <option value="5-9">5-9 Sinflar</option>
+                        <option value="10-11">10-11 Sinflar</option>
+                        <option value="teachers">O'qituvchilar</option>
+                        <option value="all-school">Barcha Maktab</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="calendar-container">
+                <div class="calendar-weekdays">
+                    <div class="weekday">Du</div>
+                    <div class="weekday">Se</div>
+                    <div class="weekday">Ch</div>
+                    <div class="weekday">Pa</div>
+                    <div class="weekday">Ju</div>
+                    <div class="weekday">Sh</div>
+                    <div class="weekday">Ya</div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar days will be generated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color academic"></span>
+                    <span>O'quv Tadbirlari</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color sports"></span>
+                    <span>Sport Tadbirlari</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color cultural"></span>
+                    <span>Madaniy Tadbirlar</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color meetings"></span>
+                    <span>Majlislar</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color holidays"></span>
+                    <span>Bayramlar</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color exams"></span>
+                    <span>Imtihonlar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events List View -->
+        <div id="eventsView" class="view">
+            <div class="view-header">
+                <h2><i class="fas fa-list"></i> Barcha Tadbirlar</h2>
+                <div class="search-box">
+                    <input type="text" id="searchEvents" placeholder="Tadbirlarni qidirish..." onkeyup="searchEventsList()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            
+            <div class="events-list-view" id="eventsListView">
+                <!-- Events will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Add Event View -->
+        <div id="addEventView" class="view">
+            <div class="view-header">
+                <h2><i class="fas fa-plus-circle"></i> Yangi Tadbir Qo'shish</h2>
+            </div>
+            
+            <form id="addEventForm" class="event-form" onsubmit="addNewEvent(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="eventTitle"><i class="fas fa-heading"></i> Tadbir Nomi:</label>
+                        <input type="text" id="eventTitle" required placeholder="Masalan: Matematika Olimpiadasi">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventCategory"><i class="fas fa-tag"></i> Kategoriya:</label>
+                        <select id="eventCategory" required>
+                            <option value="academic">O'quv</option>
+                            <option value="sports">Sport</option>
+                            <option value="cultural">Madaniy</option>
+                            <option value="meetings">Majlislar</option>
+                            <option value="holidays">Bayramlar</option>
+                            <option value="exams">Imtihonlar</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventDate"><i class="fas fa-calendar-day"></i> Sana:</label>
+                        <input type="text" id="eventDate" class="datepicker" required placeholder="Sanani tanlang">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventTime"><i class="fas fa-clock"></i> Vaqt:</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventLocation"><i class="fas fa-map-marker-alt"></i> Manzil:</label>
+                        <input type="text" id="eventLocation" required placeholder="Masalan: Maktab akt zal">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventGrades"><i class="fas fa-users"></i> Qatnashuvchilar:</label>
+                        <select id="eventGrades" multiple>
+                            <option value="1-4">1-4 Sinflar</option>
+                            <option value="5-9">5-9 Sinflar</option>
+                            <option value="10-11">10-11 Sinflar</option>
+                            <option value="teachers">O'qituvchilar</option>
+                            <option value="all-school">Barcha Maktab</option>
+                        </select>
+                        <small class="hint">Bir nechtasini tanlash uchun Ctrl (Windows) yoki Cmd (Mac) tugmasini bosib tanlang</small>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="eventDescription"><i class="fas fa-file-alt"></i> Tavsif:</label>
+                        <textarea id="eventDescription" rows="4" placeholder="Tadbir haqida batafsil ma'lumot..."></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="eventOrganizer"><i class="fas fa-user-tie"></i> Tashkilotchi:</label>
+                        <input type="text" id="eventOrganizer" placeholder="Masalan: Matematika fani o'qituvchisi">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventColor"><i class="fas fa-palette"></i> Rang:</label>
+                        <input type="color" id="eventColor" value="#3b82f6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventReminder"><i class="fas fa-bell"></i> Eslatma:</label>
+                        <select id="eventReminder">
+                            <option value="none">Eslatmasiz</option>
+                            <option value="5">5 daqiqa oldin</option>
+                            <option value="15">15 daqiqa oldin</option>
+                            <option value="30">30 daqiqa oldin</option>
+                            <option value="60">1 soat oldin</option>
+                            <option value="1440">1 kun oldin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i> Tadbirni Saqlash
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="showView('calendar')">
+                        <i class="fas fa-times"></i> Bekor Qilish
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Categories View -->
+        <div id="categoriesView" class="view">
+            <div class="view-header">
+                <h2><i class="fas fa-tags"></i> Tadbir Kategoriyalari</h2>
+                <button class="btn-add-category" onclick="openAddCategoryModal()">
+                    <i class="fas fa-plus"></i> Yangi Kategoriya
+                </button>
+            </div>
+            
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Categories will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Statistics View -->
+        <div id="statsView" class="view">
+            <div class="view-header">
+                <h2><i class="fas fa-chart-pie"></i> Tadbirlar Statistika</h2>
+                <select id="statsPeriod" onchange="updateStatistics()">
+                    <option value="month">Oylik</option>
+                    <option value="quarter">Choraklik</option>
+                    <option value="year">Yillik</option>
+                </select>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: #3b82f6;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stats-info">
+                        <h3>Jami Tadbirlar</h3>
+                        <p class="stats-number" id="totalEvents">0</p>
+                        <p class="stats-change">+0% o'tgan oydan</p>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: #10b981;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stats-info">
+                        <h3>Bugungi Tadbirlar</h3>
+                        <p class="stats-number" id="todayEvents">0</p>
+                        <p class="stats-change">Bugun</p>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: #f59e0b;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stats-info">
+                        <h3>Eng Faol Kategoriya</h3>
+                        <p class="stats-number" id="topCategory">-</p>
+                        <p class="stats-change" id="topCategoryCount">0 ta tadbir</p>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: #ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stats-info">
+                        <h3>Yaqin Tadbirlar</h3>
+                        <p class="stats-number" id="upcomingEvents">0</p>
+                        <p class="stats-change">Keyingi 7 kun</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-row">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> Kategoriyalar Bo'yicha Taqsimot</h3>
+                    <div class="chart" id="categoryChart">
+                        <!-- Chart will be drawn here -->
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-line"></i> Oylar Bo'yicha Tadbirlar</h3>
+                    <div class="chart" id="monthlyChart">
+                        <!-- Chart will be drawn here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Event Detail Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="eventModalHeader">
+                <h2><i class="fas fa-calendar-day"></i> <span id="modalEventTitle"></span></h2>
+                <button class="close-modal" onclick="closeEventModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="event-detail">
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-tag"></i> Kategoriya:</div>
+                        <div class="detail-value" id="modalEventCategory"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-calendar"></i> Sana:</div>
+                        <div class="detail-value" id="modalEventDate"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-clock"></i> Vaqt:</div>
+                        <div class="detail-value" id="modalEventTime"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-map-marker-alt"></i> Manzil:</div>
+                        <div class="detail-value" id="modalEventLocation"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-users"></i> Qatnashuvchilar:</div>
+                        <div class="detail-value" id="modalEventGrades"></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-user-tie"></i> Tashkilotchi:</div>
+                        <div class="detail-value" id="modalEventOrganizer"></div>
+                    </div>
+                    <div class="detail-row full-width">
+                        <div class="detail-label"><i class="fas fa-file-alt"></i> Tavsif:</div>
+                        <div class="detail-value" id="modalEventDescription"></div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-edit" onclick="editEvent()">
+                        <i class="fas fa-edit"></i> Tahrirlash
+                    </button>
+                    <button class="btn-delete" onclick="deleteEvent()">
+                        <i class="fas fa-trash"></i> O'chirish
+                    </button>
+                    <button class="btn-reminder" onclick="setReminder()">
+                        <i class="fas fa-bell"></i> Eslatma O'rnatish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus"></i> Yangi Kategoriya</h2>
+                <button class="close-modal" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addCategoryForm" onsubmit="addCategory(event)">
+                    <div class="form-group">
+                        <label for="categoryName">Kategoriya Nomi:</label>
+                        <input type="text" id="categoryName" required placeholder="Masalan: Musiqa Tadbirlari">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryColor">Rang:</label>
+                        <input type="color" id="categoryColor" value="#3b82f6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryIcon">Ikonka:</label>
+                        <select id="categoryIcon">
+                            <option value="fa-book">📚 Kitob</option>
+                            <option value="fa-futbol">⚽ Futbol</option>
+                            <option value="fa-music">🎵 Musiqa</option>
+                            <option value="fa-users">👥 Majlis</option>
+                            <option value="fa-gift">🎁 Bayram</option>
+                            <option value="fa-graduation-cap">🎓 Imtihon</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Saqlash
+                        </button>
+                        <button type="button" class="btn-cancel" onclick="closeCategoryModal()">
+                            <i class="fas fa-times"></i> Bekor Qilish
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/uz.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
